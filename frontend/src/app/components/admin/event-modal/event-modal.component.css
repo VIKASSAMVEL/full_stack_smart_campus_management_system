@@ -1,0 +1,232 @@
+.modal-wrapper {
+  display: flex;
+  min-width: 900px;
+  max-width: 1000px;
+  background: white;
+  border-radius: 24px;
+  overflow: hidden;
+  height: 85vh;
+}
+
+.modal-form-side {
+  flex: 1.2;
+  padding: 3rem;
+  overflow-y: auto;
+  border-right: 1px solid rgba(0,0,0,0.05);
+}
+
+.modal-preview-side {
+  flex: 0.8;
+  background: #f8faff;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  align-items: center;
+}
+
+.modal-header {
+  margin-bottom: 2.5rem;
+}
+
+.modal-header h2 {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, var(--primary), #6366f1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.modal-header p {
+  color: var(--text-soft);
+}
+
+.premium-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-row {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-group.full { flex: 1; }
+.form-group.half { flex: 0.5; }
+
+.form-group label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-vibrant);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.form-group input, 
+.form-group select, 
+.form-group textarea {
+  padding: 0.8rem 1rem;
+  border: 1.5px solid #edf2f7;
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+}
+
+.form-group input:focus, 
+.form-group select:focus, 
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.1);
+  background: white;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid #edf2f7;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  padding: 0.8rem 2rem;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: white;
+  color: var(--text-soft);
+  padding: 0.8rem 2rem;
+  border: 1.5px solid #edf2f7;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Preview Styles */
+.preview-label {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.9rem;
+}
+
+.preview-card-container {
+  width: 100%;
+  perspective: 1000px;
+}
+
+.event-card-preview {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+  border: 1px solid rgba(0,0,0,0.03);
+  transition: transform 0.3s ease;
+}
+
+.event-card-preview .card-status {
+  height: 120px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.event-card-preview[data-type="TECHNICAL"] .card-status { background: linear-gradient(135deg, #1e3a8a, #3b82f6); }
+.event-card-preview[data-type="WORKSHOP"] .card-status { background: linear-gradient(135deg, #7c3aed, #c026d3); }
+.event-card-preview[data-type="CULTURAL"] .card-status { background: linear-gradient(135deg, #ea580c, #facc15); }
+.event-card-preview[data-type="SEMINAR"] .card-status { background: linear-gradient(135deg, #059669, #34d399); }
+
+.card-body {
+  padding: 1.5rem;
+}
+
+.card-department {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+}
+
+.event-card-preview h3 {
+  font-size: 1.25rem;
+  margin: 0.5rem 0;
+}
+
+.card-desc {
+  font-size: 0.85rem;
+  color: var(--text-soft);
+  margin-bottom: 1.5rem;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.footer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-soft);
+}
+
+.price-tag {
+  background: #f1f5f9;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.price-tag.free {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: rgba(255,255,255,0.2);
+  color: white;
+  backdrop-filter: blur(4px);
+}

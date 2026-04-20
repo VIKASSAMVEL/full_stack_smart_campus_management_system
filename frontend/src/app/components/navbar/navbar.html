@@ -1,0 +1,41 @@
+<nav class="navbar glass-surface">
+  <div class="nav-container">
+    <div class="nav-left">
+      <div class="logo-section" routerLink="/">
+        <div class="logo-icon">
+          <span class="material-icons">event_available</span>
+        </div>
+        <span class="logo-text brand-font">SmartCampus</span>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">Events</a>
+
+      @if (authService.isAuthenticated()) {
+        <a routerLink="/bookings" routerLinkActive="active" class="nav-link">My Bookings</a>
+        
+        @if (authService.isAdmin()) {
+          <a routerLink="/admin" routerLinkActive="active" class="nav-link admin-pill">Admin Center</a>
+        }
+
+        <div class="user-chip">
+          <div class="user-meta">
+            <span class="username">{{ authService.currentUser()?.name }}</span>
+            <span class="user-role">{{ authService.currentUser()?.role }}</span>
+          </div>
+          <div class="avatar">{{ authService.currentUser()?.name?.charAt(0) }}</div>
+          <button class="logout-btn" (click)="authService.logout()" title="Logout">
+            <span class="material-icons">logout</span>
+          </button>
+        </div>
+      } @else {
+        <div class="auth-actions">
+          <a routerLink="/login" class="nav-link">Login</a>
+          <button routerLink="/register" class="btn-google">Join Now</button>
+        </div>
+      }
+    </div>
+  </div>
+</nav>
+

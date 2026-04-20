@@ -1,0 +1,43 @@
+<div class="ticket-container">
+  <div class="ticket-header">
+    <div class="status-badge">Confirmed</div>
+    <h2>Your Event Ticket</h2>
+  </div>
+
+  <div class="ticket-body">
+    <div class="qr-section">
+      <div class="qr-wrapper">
+        @if (qrCodeDataUrl()) {
+          <img [src]="qrCodeDataUrl()" alt="Ticket QR Code" class="qr-code" />
+        } @else {
+          <div class="qr-skeleton"></div>
+        }
+      </div>
+      <p class="token-text">ID: {{ registration.qrToken }}</p>
+    </div>
+
+    <div class="info-section">
+      <div class="info-item">
+        <label>Event</label>
+        <div class="value">{{ registration.event?.title }}</div>
+      </div>
+      <div class="info-item">
+        <label>Venue</label>
+        <div class="value">{{ registration.event?.venue }}</div>
+      </div>
+      <div class="info-item">
+        <label>Date</label>
+        <div class="value">{{ registration.event?.eventDate | date:'fullDate' }}</div>
+      </div>
+      <div class="info-item">
+        <label>Student</label>
+        <div class="value">{{ registration.student?.name }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticket-footer">
+    <button class="btn-primary" (click)="close()">Close</button>
+  </div>
+</div>
+

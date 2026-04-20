@@ -1,0 +1,101 @@
+<div class="admin-container">
+  <div class="admin-header">
+    <h1>Admin Control Center</h1>
+    <button class="btn-primary" (click)="openAddModal()">+ Create New Event</button>
+  </div>
+
+  <!-- Novelty: QR Verification Module -->
+  <div class="premium-card verification-card">
+    <div class="card-header">
+      <span class="material-icons">qr_code_scanner</span>
+      <h2>Ticket Verification</h2>
+    </div>
+    
+    <div class="verification-controls">
+      <input type="text" [(ngModel)]="qrTokenInput" placeholder="Paste or scan QR token here..." 
+             (keyup.enter)="verifyToken()">
+      <button class="btn-verify" [disabled]="!qrTokenInput" (click)="verifyToken()">Verify</button>
+    </div>
+
+    @if (verificationResult) {
+      <div class="verification-result" [class.success]="verificationResult.success" [class.error]="!verificationResult.success">
+        <div class="result-header">
+          <span class="material-icons">{{ verificationResult.success ? 'check_circle' : 'error' }}</span>
+          <h3>{{ verificationResult.message }}</h3>
+          <button class="btn-close-result" (click)="clearVerification()">×</button>
+        </div>
+        
+        @if (verificationResult.success) {
+          <div class="result-details">
+            <p><strong>Student:</strong> {{ verificationResult.studentName }}</p>
+            <p><strong>Event:</strong> {{ verificationResult.eventName }}</p>
+            <p><strong>Time:</strong> {{ verificationResult.time | date:'medium' }}</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="stats-grid">
+
+    <div class="premium-card stat-card">
+      <span class="stat-label">Total Events</span>
+      <span class="stat-value">{{ stats().totalEvents }}</span>
+    </div>
+    <div class="premium-card stat-card">
+      <span class="stat-label">Total Registrations</span>
+      <span class="stat-value">{{ stats().totalRegistrations }}</span>
+    </div>
+    <div class="premium-card stat-card">
+      <span class="stat-label">Active Workshops</span>
+      <span class="stat-value">{{ stats().activeWorkshops }}</span>
+    </div>
+  </div>
+
+  <div class="premium-card table-card">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Event Title</th>
+          <th>Department</th>
+          <th>Date</th>
+          <th>Tickets</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (event of events(); track event.id) {
+          <tr>
+            <td>
+              <div class="event-title-cell">
+                <span class="event-name">{{ event.title }}</span>
+                <span class="event-type badge" [attr.data-type]="event.type">{{ event.type }}</span>
+              </div>
+            </td>
+            <td>{{ event.department }}</td>
+            <td>{{ event.eventDate | date:'mediumDate' }}</td>
+            <td>
+              <div class="ticket-progress">
+                <span>{{ event.availableTickets }} / {{ event.totalTickets }}</span>
+                <div class="progress-bar">
+                  <div class="progress-fill" [style.width.%]="(event.availableTickets / event.totalTickets) * 100"></div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-icon edit" (click)="openEditModal(event)">
+                  <span class="material-icons">edit</span>
+                </button>
+                <button class="btn-icon delete" (click)="deleteEvent(event.id)">
+                  <span class="material-icons">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+
+      </tbody>
+    </table>
+  </div>
+</div>

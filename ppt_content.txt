@@ -1,0 +1,317 @@
+Background of the Problem
+Campus events are scattered across multiple communication channels, making it difficult for students to discover available opportunities
+Manual event registration and management consume valuable administrative resources
+Students struggle to track event details, locations, and their registration status in real-time
+Event organizers lack comprehensive analytics to understand attendance patterns and student engagement
+Current systems do not provide centralized access to all campus activities across different departments and student organizations
+
+
+System Overview
+Smart Campus Events is a full-stack event management platform designed to streamline campus event discovery, registration, and administration. It bridges the gap between event organizers and students by providing centralized event cataloging, real-time updates, JWT-based authentication, WebSocket support for live notifications, and a comprehensive admin dashboard for managing events and attendees.
+
+Why This Project is Important
+Campus life drives student engagement, networking, and overall university experience
+Centralized event management reduces administrative overhead and improves communication efficiency
+Real-time event notifications increase attendance and student participation rates
+Data-driven insights enable organizers to optimize event planning and resource allocation
+
+Real-World Relevance
+Modern universities serve 15,000-50,000+ students across multiple campuses and organizations
+Manual event coordination through email and flyers leads to 30-40% attendance drop-off
+Students spend an average of 45 minutes per week searching for relevant campus activities
+Digital event management platforms improve event discovery by 60% and student participation by 45%
+
+problem statement
+Campus events are fragmented across multiple sources (email listservs, departmental websites, social media), causing students to miss important opportunities due to poor discoverability.
+Event organizers spend excessive time managing registrations manually, tracking attendees, and communicating updates through disconnected channels, reducing efficiency and increasing administrative burden.
+Students lack a unified interface to filter events by date, category, location, or interest, resulting in information overload and decision fatigue.
+Real-time event updates and changes (venue shifts, time adjustments, cancellations) are not communicated promptly to registered attendees, causing attendance issues.
+Event organizers cannot access meaningful attendance analytics, engagement metrics, or student feedback, limiting their ability to improve future events.
+Current systems do not support secure user authentication, allowing unauthorized access and limiting personalized event recommendations based on student interests and history.
+Manual ticket generation and QR code tracking for event entry is time-consuming and error-prone, creating bottlenecks at event check-in points.
+Absence of a centralized admin dashboard prevents administrators from gaining insights into campus-wide event participation, trends, and resource utilization patterns.
+
+
+objective
+To design and develop a unified event management platform that enables campus organizations to catalog, publish, and manage 500+ events, providing students with a centralized, searchable, filterable interface for discovering and registering for campus activities with <1 second page load time.
+To implement a secure authentication system with JWT tokens, role-based access control (student vs. admin), and real-time WebSocket support for live event notifications, ensuring seamless user experience and administrative control over event operations and attendee management.
+
+
+proposed system
+Frontend Architecture:
+Technology: Angular 21, TypeScript, Angular Material, RxJS
+Component-Based Design: Modular Angular components with reactive forms and services for efficient state management
+Real-time Communication: WebSocket integration via STOMP protocol for live event updates, cancellations, and attendance notifications
+Global Design System: Material Design components with responsive layouts supporting desktop and mobile devices with consistent theming
+
+Core Features:
+Authentication & Authorization: JWT-based secure login/registration with role-based access control (Student, Admin, Event Organizer)
+Event Discovery Dashboard: Real-time event search, filtering by date/category/location, sorting, and availability updates
+Event Registration System: One-click registration with instant confirmation and QR code ticket generation
+Booking Management: View registered events, cancel registrations, and track attendance history
+Admin Control Panel: Event creation, registration management, analytics dashboard, and real-time attendee tracking
+Real-time Notifications: WebSocket-powered push notifications for event changes, cancellations, and reminders
+Responsive UI: Mobile-first design with Material Design components supporting all device sizes
+
+Tech Stack:
+Frontend: Angular 21, TypeScript, Angular Material, RxJS, STOMP/SockJS, QRCode.js
+Backend: Java 17, Spring Boot 3.2.4, Spring Security, JWT, WebSocket/STOMP
+Database: MySQL 8.0 (Relational Database)
+Security & Auth: Spring Security, JSON Web Tokens (JWT), bcrypt (password hashing)
+
+Backend Architecture:
+Technology: Java 17, Spring Boot 3.2.4, Spring Data JPA, Spring Security, MySQL
+Relational Database Schema: 3 core entities (User, Event, Registration) with strict Foreign Key constraints and ACID-compliant transactions for data integrity during concurrent registrations and event management operations.
+Stateless Authentication: JWT tokens for secure, scalable authentication without server-side session storage
+Real-time Event Streaming: WebSocket endpoints for pushing live event updates, cancellations, and attendance notifications
+
+PROPOSED SYSTEM ARCHITECTURE
+
+```mermaid
+graph TB
+    subgraph Client["🖥️ Client Layer - Angular 21 Frontend"]
+        Login["🔐 Login/Register<br/>Component"]
+        Dashboard["📊 Event Dashboard<br/>Component"]
+        EventDetail["📋 Event Detail<br/>Component"]
+        BookingMgmt["📅 Booking Management<br/>Component"]
+        AdminPanel["⚙️ Admin Panel<br/>Component"]
+    end
+    
+    subgraph Auth["🔑 Authentication & Security"]
+        AuthService["Authentication<br/>Service"]
+        AuthInterceptor["Auth Interceptor<br/>JWT Tokens"]
+        JwtValidator["JWT Validator<br/>Spring Security"]
+    end
+    
+    subgraph API["⚡ API Layer - Spring Boot 3.2.4"]
+        AuthController["Auth Controller<br/>/auth/login, /auth/register"]
+        EventController["Event Controller<br/>/events/list, /events/create"]
+        RegistrationController["Registration Controller<br/>/registrations/book, /registrations/cancel"]
+        AdminController["Admin Controller<br/>/admin/analytics, /admin/attendees"]
+    end
+    
+    subgraph Services["🔧 Business Logic Layer"]
+        EventService["Event Service<br/>Event CRUD & Search"]
+        RegistrationService["Registration Service<br/>Booking & Ticket Generation"]
+        UserService["User Service<br/>User Management"]
+        NotificationService["Notification Service<br/>WebSocket Events"]
+    end
+    
+    subgraph Data["💾 Data Persistence Layer"]
+        EventRepo["Event Repository<br/>JPA"]
+        UserRepo["User Repository<br/>JPA"]
+        RegRepo["Registration Repository<br/>JPA"]
+    end
+    
+    subgraph Database["🗄️ MySQL Database"]
+        UserTable["👤 User Table<br/>id, email, password, role"]
+        EventTable["📅 Event Table<br/>id, title, location, date, capacity"]
+        RegTable["📝 Registration Table<br/>id, userId, eventId, qrCode, status"]
+    end
+    
+    subgraph RealTime["🔔 Real-time Communication"]
+        WebSocket["WebSocket/STOMP<br/>Connection"]
+        Notifications["Live Notifications<br/>Event Updates & Reminders"]
+    end
+    
+    Client -->|REST API| AuthService
+    Client -->|Component Interaction| Dashboard
+    AuthService --> AuthController
+    Dashboard --> EventController
+    EventDetail --> EventController
+    BookingMgmt --> RegistrationController
+    AdminPanel --> AdminController
+    
+    AuthController --> AuthInterceptor
+    EventController --> EventService
+    RegistrationController --> RegistrationService
+    AdminController --> EventService
+    
+    AuthInterceptor --> JwtValidator
+    EventService --> EventRepo
+    RegistrationService --> RegRepo
+    UserService --> UserRepo
+    
+    EventRepo --> EventTable
+    UserRepo --> UserTable
+    RegRepo --> RegTable
+    
+    Client -->|WebSocket| WebSocket
+    WebSocket --> Notifications
+    NotificationService --> WebSocket
+    Services --> NotificationService
+    
+    EventService --> Database
+    RegistrationService --> Database
+    UserService --> Database
+    
+    style Client fill:#e1f5ff
+    style Auth fill:#fff3e0
+    style API fill:#f3e5f5
+    style Services fill:#e8f5e9
+    style Data fill:#fce4ec
+    style Database fill:#ffe0b2
+    style RealTime fill:#c8e6c9
+```
+
+work flow
+
+```mermaid
+sequenceDiagram
+    participant Student as 👤 Student User
+    participant Frontend as 🖥️ Angular Frontend
+    participant Backend as ⚡ Spring Boot Backend
+    participant Database as 🗄️ MySQL Database
+    participant WebSocket as 🔔 WebSocket/STOMP
+    
+    Note over Student,WebSocket: 1️⃣ Student Authentication Flow
+    Student->>Frontend: 1. Open App & Login
+    Frontend->>Backend: POST /auth/login (email, password)
+    Backend->>Database: Query User Table
+    Backend->>Backend: Validate Password (bcrypt)
+    alt Authentication Success
+        Backend->>Frontend: Return JWT Token
+        Frontend->>Frontend: Store Token Locally
+        Note over Frontend: Token added to all API requests
+    else Authentication Failed
+        Backend->>Frontend: 401 Unauthorized
+    end
+    
+    Note over Student,WebSocket: 2️⃣ Event Discovery & Browsing
+    Student->>Frontend: 2. View Event Dashboard
+    Frontend->>Backend: GET /events/list (with JWT)
+    Backend->>Backend: JwtRequestFilter validates token
+    Backend->>Database: Query Event Table
+    Database->>Backend: Return Events List
+    Backend->>Frontend: Return Events JSON
+    Frontend->>Frontend: Render Event Cards
+    Student->>Frontend: Search/Filter Events
+    Frontend->>Backend: GET /events/search?category=tech&date=2024-12
+    Backend->>Database: Query with Filter Criteria
+    Database->>Backend: Return Filtered Events
+    Backend->>Frontend: Return Results
+    Frontend->>Student: Display Filtered Events
+    
+    Note over Student,WebSocket: 3️⃣ Event Registration
+    Student->>Frontend: 3. Click Register Button
+    Frontend->>Backend: POST /registrations/book (eventId, userId, JWT)
+    Backend->>Backend: Validate JWT & User Role
+    Backend->>Database: Check Event Capacity
+    alt Capacity Available
+        Backend->>Database: Insert Registration Record
+        Backend->>Backend: Generate QR Code Ticket
+        Backend->>Database: Store QR Code
+        Backend->>Frontend: Return Registration Success + QR Code
+        Frontend->>Student: Show Confirmation & QR Code
+        Note over Backend: Real-time notification triggered
+        Backend->>WebSocket: Broadcast event update to admins
+        WebSocket->>Frontend: Push update to Admin Dashboard
+    else Capacity Full
+        Backend->>Frontend: Return 400 Event Full
+        Frontend->>Student: Show Error: No Seats Available
+    end
+    
+    Note over Student,WebSocket: 4️⃣ View Registered Events
+    Student->>Frontend: 4. Open My Bookings
+    Frontend->>Backend: GET /registrations/myEvents (JWT)
+    Backend->>Database: Query Registrations WHERE userId=X
+    Database->>Backend: Return Student's Registrations
+    Backend->>Frontend: Return Events with QR Codes
+    Frontend->>Student: Display Booked Events & QR Tickets
+    
+    Note over Student,WebSocket: 5️⃣ Real-time Event Updates
+    Backend->>Backend: 5. Admin Updates Event (changes time)
+    Backend->>Database: Update Event Table
+    Backend->>WebSocket: Broadcast WebSocket Message
+    WebSocket->>Frontend: Push "Event Time Changed" Notification
+    Frontend->>Student: Display Real-time Alert
+    Student->>Frontend: Click Notification
+    Frontend->>Backend: GET /events/{eventId} (fetch updated details)
+    Backend->>Frontend: Return Updated Event Info
+    Frontend->>Student: Show New Event Details
+    
+    Note over Student,WebSocket: 6️⃣ Event Check-in (at Event Venue)
+    Student->>Frontend: 6. Show QR Code Ticket
+    Frontend->>Student: Display QR Code on Screen
+    Note over Student: Admin scans QR code
+    Backend->>Backend: Validate QR Code
+    Backend->>Database: Update Registration status to CHECKED_IN
+    Backend->>WebSocket: Broadcast attendance update
+    WebSocket->>Frontend: Update attendance count in real-time
+    
+    Note over Student,WebSocket: 7️⃣ Cancel Registration
+    Student->>Frontend: 7. Click Cancel Registration
+    Frontend->>Backend: DELETE /registrations/{regId} (JWT)
+    Backend->>Database: Delete Registration Record
+    Backend->>WebSocket: Broadcast cancellation update
+    Backend->>Frontend: Return Success
+    Frontend->>Student: Confirm Cancellation
+    
+    Note over Student,WebSocket: 8️⃣ Admin Analytics
+    Backend->>Database: 8. Query analytics aggregations
+    Database->>Backend: Return attendance stats, popular events, etc.
+    Backend->>Frontend: Return analytics data
+    Frontend->>Frontend: Render charts & dashboards
+```
+
+TECHNOLOGIES USED
+Frontend Architecture:
+• Component-based Angular 21 SPA with TypeScript for type safety and scalability
+• Angular Material components for consistent, responsive UI across devices
+• Real-time event filtering and search with instant results
+• User authentication system (login, registration, role-based access)
+• Event registration with instant confirmation and QR code ticket generation
+• WebSocket/STOMP integration for real-time event notifications and live updates
+• Mobile-responsive design optimized for all screen sizes
+• Event dashboard with personalized booking history and attendance tracking
+
+Core Features:
+• Event Management: Create, edit, delete events with rich descriptions, location, date/time, capacity
+• Event Registration: One-click registration, cancellation, and ticket issuance with QR codes
+• Event Discovery: Advanced search and filtering by date range, category, location, organizer
+• Admin Dashboard: Event analytics, attendance tracking, registration management, attendee insights
+• Real-time Notifications: WebSocket-powered instant updates for event changes and reminders
+• Authentication & Security: JWT-based auth, role-based access control, password hashing, CORS protection
+• Data Persistence: MySQL relational database with ACID transactions for reliable data integrity
+
+Tech Stack:
+Frontend: Angular 21, TypeScript, Angular Material, RxJS, STOMP/SockJS, QRCode.js
+Backend: Java 17, Spring Boot 3.2.4, Spring Web, Spring Data JPA, Spring Security, JWT, WebSocket/STOMP, MySQL Connector/J, Validation framework
+Database: MySQL 8.0, ACID-compliant transactions
+Security: bcrypt password hashing, JWT stateless authentication, Spring Security, input validation, SQL injection prevention
+
+Backend Architecture:
+• RESTful API built with Spring Boot 3.2.4 and Spring Web for event management, registrations, and user operations
+• Spring Data JPA with MySQL for persistent data storage across users, events, and registrations
+• Spring Security with JWT tokens for stateless authentication and role-based authorization
+• Secure password hashing with bcrypt for user credential storage
+• WebSocket/STOMP endpoints for real-time event notifications and live updates to connected clients
+• Strict relational schema with Foreign Keys and ACID transactions for data integrity
+
+Module Descriptions
+
+| Module Name | Intended User | Core Responsibilities & Features |
+|---|---|---|
+| **Authentication Module** | Students & Admin | Handles student and admin registration and login securely. Encrypts passwords using bcrypt hashing and generates JWT tokens for session management. Supports role-based access control for different user types. |
+| **User Access Management** | System | Acts as middleware security layer via JwtRequestFilter. Verifies JWT tokens on protected endpoints and restricts unauthorized access. Ensures students can only access student features and admins can access admin dashboards. |
+| **Event Discovery Module** | Students | Displays all campus events with search and advanced filtering options. Supports filtering by date, category, location, and organizer. Provides event details, availability, and registration status. |
+| **Event Management Module** | Admin / Event Organizers | Handles full lifecycle of events: create, read, update, delete operations. Manages event capacity, registrations, and real-time attendee tracking. Provides analytics dashboard showing attendance metrics and trends. |
+| **Registration & Booking Module** | Authenticated Students | Manages student event registration, confirmation, and cancellation. Generates unique QR code tickets for event check-in. Maintains registration history and tracks attended events. |
+| **Real-time Notifications Module** | Students & Admin | Pushes live WebSocket notifications for event updates, cancellations, schedule changes, and reminders. Ensures all connected clients receive instant notifications. |
+
+advatanges and limitations
+Advantages of Smart Campus Events Architecture
+Stateless Authentication via JWT: Eliminates server-side session storage, allowing horizontal scaling and improved performance. Tokens are cryptographically signed and difficult to forge, enabling seamless multi-device access.
+Strong Type Safety: Built with Java 17 and TypeScript, providing compile-time type checking that catches errors early and reduces runtime bugs in both frontend and backend.
+Real-time Capabilities: WebSocket/STOMP integration enables live event updates, cancellations, schedule changes, and notifications without requiring students to manually refresh their browsers.
+Enterprise-Grade Security: Spring Security framework handles authentication/authorization, bcrypt secures passwords, CORS prevents cross-origin attacks, input validation prevents SQL injection, and JWT prevents XSS.
+Completely Decoupled Architecture: Separate Angular 21 frontend and Spring Boot 3.2.4 backend allow independent scaling, deployment, and testing of services across different servers.
+Data Integrity Guarantees: MySQL relational model with Foreign Keys and ACID-compliant transactions ensures data consistency during concurrent event registrations and registrant updates.
+Highly Extensible Codebase: Modular Spring Boot controllers and Angular services enable adding features (email notifications, calendar export, advanced analytics) without disrupting existing functionality.
+
+Limitations & Future Scope
+Limited Email Integration: Currently, event notifications are only WebSocket-based. Future Scope: Integrate email service (SendGrid, SMTP) for email reminders and confirmations to reach students outside the app.
+Basic Search Mechanism: Event search relies on standard SQL LIKE queries which are slower at scale. Future Scope: Integrate Elasticsearch for full-text search with fuzzy matching and typo tolerance.
+No Calendar Integration: Events cannot be exported to personal calendars (Google Calendar, Outlook). Future Scope: Implement iCalendar (.ics) export for seamless calendar integration.
+Static Event Details: Limited rich media support (images, videos). Future Scope: Add image/video upload functionality and CDN integration for efficient content delivery.
+No Recommendation Engine: Students see all events without personalized recommendations. Future Scope: Implement ML-based event recommendations based on registration history and interests.

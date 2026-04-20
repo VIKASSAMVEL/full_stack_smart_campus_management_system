@@ -1,0 +1,51 @@
+<div class="bookings-container">
+  <div class="bookings-header">
+    <h1>My Registered Events</h1>
+    <p>View your upcoming campus experiences and tickets.</p>
+  </div>
+
+  @if (bookings().length === 0) {
+    <div class="empty-bookings">
+      <span class="material-icons large-icon">event_busy</span>
+      <h2>No bookings yet</h2>
+      <p>You haven't registered for any events. Browse the dashboard to get started!</p>
+      <button class="btn-primary" routerLink="/dashboard">Explore Events</button>
+    </div>
+  } @else {
+    <div class="bookings-list">
+      @for (booking of bookings(); track booking.id) {
+        <div class="booking-card">
+          <div class="event-info">
+            <div class="status-row">
+              <span class="booking-id">#{{ booking.id }}</span>
+              <div class="status-badge">
+                <span>Confirmed</span>
+              </div>
+            </div>
+            
+            <div class="event-main">
+              <h2>{{ booking.event.title }}</h2>
+              <div class="event-details">
+                <div class="detail-item">
+                  <span class="material-icons">calendar_today</span>
+                  <span>{{ booking.event.eventDate | date:'fullDate' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="material-icons">location_on</span>
+                  <span>{{ booking.event.venue }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="qr-section">
+            <div class="qr-code">
+              <span class="material-icons" style="font-size: 48px;">qr_code_2</span>
+            </div>
+            <button class="view-ticket-btn" (click)="viewTicket(booking)">View Ticket</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

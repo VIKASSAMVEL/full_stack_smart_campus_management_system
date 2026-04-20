@@ -1,0 +1,75 @@
+<div class="dashboard-container">
+  <!-- Premium Modern Header -->
+  <header class="header-section">
+    <div class="welcome-box">
+      <h1 class="brand-font">Campus Events</h1>
+      <p class="text-soft">Experience events like never before with live seat tracking.</p>
+    </div>
+
+    <div class="controls-row">
+      <div class="search-box glass-surface">
+        <span class="material-icons">search</span>
+        <input type="text" placeholder="Explore events, workshops, fests..." 
+               [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)">
+      </div>
+
+      <div class="filter-group">
+        @for (cat of ['All', 'Technical', 'Cultural', 'Workshop']; track cat) {
+          <button class="chip-pill" [class.active]="selectedCategory() === cat" (click)="setCategory(cat)">
+            {{ cat }}
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  <!-- High-Fidelity Event Grid -->
+  <div class="events-grid">
+    @for (event of filteredEvents(); track event.id) {
+      <div class="premium-card" [class.sold-out]="event.availableTickets === 0">
+        <div class="card-visual" [attr.data-type]="event.type">
+          <span class="badge-pill" [class]="'badge-' + event.type.toLowerCase()">{{ event.type }}</span>
+          <div class="live-indicator" *ngIf="event.availableTickets > 0">
+            <span class="pulse"></span> LIVE
+          </div>
+        </div>
+        
+        <div class="card-content">
+          <div class="meta-row">
+            <span class="dept-tag">{{ event.department }}</span>
+            <span class="dot"></span>
+            <span class="date-text">{{ event.eventDate | date:'mediumDate' }}</span>
+          </div>
+          
+          <h2 class="event-title">{{ event.title }}</h2>
+          <p class="event-desc">{{ event.description }}</p>
+          
+          <div class="booking-footer">
+            <div class="stat-group">
+              <span class="price-tag">{{ event.price === 0 ? 'FREE' : (event.price | currency:'INR') }}</span>
+              <div class="seat-count" [class.low]="event.availableTickets < 10">
+                <span class="material-icons">event_seat</span>
+                {{ event.availableTickets }} seats
+              </div>
+            </div>
+            
+            <button class="btn-google" [disabled]="event.availableTickets === 0" (click)="bookNow(event.id)">
+              {{ event.availableTickets > 0 ? 'Reserve Seat' : 'Sold Out' }}
+              <span class="material-icons">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    } @empty {
+      <!-- Google-style Empty State -->
+      <div class="empty-state">
+        <div class="empty-illustration">
+          <span class="material-icons">event_busy</span>
+        </div>
+        <h3>No Events Found</h3>
+        <p>Try adjusting your search or filters to find what you're looking for.</p>
+      </div>
+    }
+  </div>
+</div>
+

@@ -1,0 +1,105 @@
+<div class="modal-wrapper">
+  <!-- Left Side: Form -->
+  <div class="modal-form-side">
+    <div class="modal-header">
+      <h2>{{ isEdit ? 'Edit Event' : 'Create New Event' }}</h2>
+      <p>Fill in the details for your campus experience.</p>
+    </div>
+
+    <form [formGroup]="eventForm" (ngSubmit)="onSubmit()" class="premium-form">
+      <div class="form-row">
+        <div class="form-group full">
+          <label>Event Title</label>
+          <input type="text" formControlName="title" placeholder="e.g. Annual Tech Symposium">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Department</label>
+          <select formControlName="department">
+            <option *ngFor="let dep of departments" [value]="dep">{{ dep }}</option>
+          </select>
+        </div>
+        <div class="form-group half">
+          <label>Event Type</label>
+          <select formControlName="type">
+            <option *ngFor="let type of eventTypes" [value]="type">{{ type }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full">
+          <label>Description</label>
+          <textarea formControlName="description" rows="3" placeholder="Explain what happens in this event..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Venue</label>
+          <input type="text" formControlName="venue" placeholder="e.g. Main Auditorium">
+        </div>
+        <div class="form-group half">
+          <label>Event Date & Time</label>
+          <input type="datetime-local" formControlName="eventDate">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group half">
+          <label>Total Capacity (Tickets)</label>
+          <input type="number" formControlName="totalTickets">
+        </div>
+        <div class="form-group half">
+          <label>Registration Price ($)</label>
+          <input type="number" formControlName="price">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="onCancel()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="eventForm.invalid">
+          {{ isEdit ? 'Save Changes' : 'Publish Event' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Right Side: Real-time Preview -->
+  <div class="modal-preview-side">
+    <div class="preview-label">Live Preview</div>
+    
+    <div class="preview-card-container">
+      <div class="event-card-preview" [attr.data-type]="previewData.type">
+        <div class="card-status">
+          <span class="badge" [attr.data-type]="previewData.type">{{ previewData.type }}</span>
+        </div>
+        
+        <div class="card-body">
+          <span class="card-department">{{ previewData.department }}</span>
+          <h3>{{ previewData.title || 'Event Title' }}</h3>
+          <p class="card-desc">{{ (previewData.description | slice:0:100) || 'Event description will appear here...' }}{{ previewData.description?.length > 100 ? '...' : '' }}</p>
+          
+          <div class="card-footer">
+            <div class="footer-info">
+              <div class="info-item">
+                <span class="material-icons">calendar_today</span>
+                <span>{{ (previewData.eventDate | date:'mediumDate') || 'Date' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="material-icons">location_on</span>
+                <span>{{ previewData.venue || 'Venue' }}</span>
+              </div>
+            </div>
+            
+            <div class="price-tag" [class.free]="previewData.price === 0">
+              {{ previewData.price === 0 ? 'FREE' : '$' + previewData.price }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

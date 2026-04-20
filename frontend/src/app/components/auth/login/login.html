@@ -1,0 +1,30 @@
+<div class="auth-mesh-bg">
+  <div class="glass-card-auth">
+    <div class="auth-header">
+      <div class="brand-badge pulsate">SC</div>
+      <h1>Welcome Back</h1>
+      <p>Enter your credentials to access your campus account</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-group-premium">
+        <label>Username</label>
+        <input type="text" formControlName="username" placeholder="johndoe" class="input-premium" autocomplete="username" [class.error]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched">
+      </div>
+
+      <div class="form-group-premium">
+        <label>Password</label>
+        <input type="password" formControlName="password" placeholder="••••••••" class="input-premium" autocomplete="current-password" [class.error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+      </div>
+
+      <button type="submit" class="btn-auth-premium" [disabled]="loginForm.invalid">
+        Sign In to Portal
+      </button>
+
+      <div class="auth-footer-premium">
+        New to Smart Campus? <a routerLink="/register" class="auth-link-premium">Create Account</a>
+      </div>
+    </form>
+  </div>
+</div>
+
